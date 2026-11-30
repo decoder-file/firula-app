@@ -89,12 +89,23 @@ export function CheckoutScreen({ checkout }: { checkout: UseCheckoutReturn }) {
                 </View>
               </View>
             ) : null}
+            {checkout.serviceFeeCents > 0 ? (
+              <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
+                <Text token="bodySm" color="muted" style={{ fontWeight: "600" }}>
+                  Taxa de serviço
+                </Text>
+                <Text token="bodySm" style={{ fontWeight: "700" }}>
+                  {formatCurrencyFromCents(checkout.serviceFeeCents)}
+                </Text>
+              </View>
+            ) : null}
             <View style={{ flexDirection: "row", justifyContent: "space-between", paddingTop: 4 }}>
               <Text token="bodySm" style={{ fontWeight: "800" }}>
                 Total
               </Text>
               <Text token="bodySm" style={{ fontWeight: "800" }}>
-                {formatCurrencyFromCents(quote.finalAmountCents)}
+                {/* Com a taxa da plataforma (payableTotalCents); finalAmountCents escondia a taxa. */}
+                {formatCurrencyFromCents(quote.isFree ? 0 : checkout.payableTotalCents)}
               </Text>
             </View>
           </View>

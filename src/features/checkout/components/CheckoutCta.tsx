@@ -9,7 +9,7 @@ import type { UseCheckoutReturn } from "@/features/checkout/useCheckout";
 export function CheckoutCta({ checkout }: { checkout: UseCheckoutReturn }) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
-  const { quote, paymentMethod, installments, isSubmitting, canSubmitCheckout, submitCheckout, paymentError } =
+  const { quote, paymentMethod, installments, payableTotalCents, isSubmitting, canSubmitCheckout, submitCheckout, paymentError } =
     checkout;
 
   if (!quote) return null;
@@ -27,7 +27,8 @@ export function CheckoutCta({ checkout }: { checkout: UseCheckoutReturn }) {
   } else if (paymentMethod === "CARD" && flow === "REDIRECT") {
     label = "Pagar com cartão";
   } else {
-    label = `Pagar ${formatCurrencyFromCents(quote.finalAmountCents)}`;
+    // Total com a taxa da plataforma (e juros da parcela, se houver) — nunca o finalAmountCents cru.
+    label = `Pagar ${formatCurrencyFromCents(payableTotalCents)}`;
   }
 
   const installmentOption =
@@ -52,7 +53,7 @@ export function CheckoutCta({ checkout }: { checkout: UseCheckoutReturn }) {
             Total
           </Text>
           <Text token="titleLg" style={{ fontSize: 22 }}>
-            {formatCurrencyFromCents(quote.finalAmountCents)}
+            {formatCurrencyFromCents(quote.isFree ? 0 : payableTotalCents)}
           </Text>
         </View>
         {installmentOption ? (

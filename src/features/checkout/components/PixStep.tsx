@@ -101,7 +101,8 @@ export function PixStep({ checkout }: { checkout: UseCheckoutReturn }) {
           </Text>
           {quote ? (
             <Text token="subtitle" style={{ fontWeight: "800" }}>
-              {formatCurrencyFromCents(quote.finalAmountCents)}
+              {/* Valor do PIX com a taxa da plataforma — é o que o QR Code cobra de fato. */}
+              {formatCurrencyFromCents(quote.pix?.totalCents ?? quote.finalAmountCents)}
             </Text>
           ) : null}
         </View>

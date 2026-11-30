@@ -784,11 +784,34 @@ export function useCheckout(
     track("purchase_failed", { event_id: eventId, payment_method: kind, error_message: paymentError.slice(0, 200) });
   }, [paymentError]);
 
+  // ── Total a pagar (com a taxa da plataforma) ─────────────────────────────
+  /**
+   * Total que o comprador paga de verdade no método escolhido. O quote devolve a taxa
+   * embutida em pix.totalCents e no total de cada parcela do cartão; finalAmountCents é
+   * só o valor dos ingressos após desconto, SEM a taxa — mostrá-lo como "Total"
+   * escondia a taxa do comprador (principalmente com cupom aplicado).
+   */
+  const payableTotalCents = useMemo(() => {
+    if (!quote || quote.isFree) return 0;
+    if (paymentMethod === "CARD") {
+      const option =
+        quote.card?.installments.find((item) => item.installments === installments) ?? quote.card?.installments[0];
+      if (option) return option.totalCents;
+    }
+    return quote.pix?.totalCents ?? quote.finalAmountCents;
+  }, [quote, paymentMethod, installments]);
+
+  /** Taxa de serviço do resumo: total do PIX (sem juros de parcelamento) menos o valor dos ingressos. */
+  const serviceFeeCents =
+    quote && !quote.isFree ? Math.max((quote.pix?.totalCents ?? quote.finalAmountCents) - quote.finalAmountCents, 0) : 0;
+
   return {
     event,
     ticketLotsPayload,
     totalQuantity,
     quote,
+    payableTotalCents,
+    serviceFeeCents,
     quoteLoading,
     quoteError,
     couponCode,
