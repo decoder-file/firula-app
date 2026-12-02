@@ -115,7 +115,8 @@ export function QrModal({
                         width: 200,
                         height: 200,
                         borderRadius: 8,
-                        backgroundColor: colors.text,
+                        // Placeholder escuro sobre o cartão branco do QR, nos dois temas.
+                        backgroundColor: "#141821",
                       }}
                     />
                   )}
@@ -149,7 +150,9 @@ export function QrModal({
               <View
                 style={{
                   marginTop: 16,
-                  backgroundColor: colors.text,
+                  // Cartão escuro fixo: os textos dentro são brancos fixos — colors.text como
+                  // fundo virava branco-no-branco no tema escuro (mesmo bug do TicketBilhete).
+                  backgroundColor: "#141821",
                   borderRadius: 14,
                   padding: 16,
                 }}

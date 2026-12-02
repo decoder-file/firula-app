@@ -21,7 +21,10 @@ export function TicketBilhete({
   const { colors } = useTheme();
   const active = ticket.status === "active";
   const expired = ticket.status === "expired";
-  const headerBg = active ? colors.text : colors.textMuted;
+  // O talão do ingresso é escuro de propósito nos DOIS temas: todos os textos dentro dele são
+  // brancos fixos. Usar colors.text aqui quebrava no tema escuro (text = quase branco → fundo
+  // branco com texto branco, como no Android em dark mode).
+  const headerBg = active ? "#141821" : "#5C6470";
   const accent = active ? colors.primary : expired ? colors.warning : colors.border;
   const badgeBg = active ? "rgba(62,217,127,0.16)" : expired ? "rgba(251,191,96,0.2)" : "rgba(255,255,255,0.18)";
   const badgeText = active ? "#3ED97F" : expired ? "#FBBF60" : "#fff";
@@ -178,42 +181,43 @@ export function TicketBilhete({
           </View>
         ) : null}
 
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 14 }}>
-          <View style={{ flex: 1, minWidth: 0 }}>
+        {/* Código numa linha inteira: dividindo a linha com os botões, a coluna encolhia e o
+            código quebrava na vertical no Android (botão "Google Wallet" é largo). */}
+        <Text
+          numberOfLines={1}
+          style={{
+            fontFamily: "PlusJakartaSans-Medium",
+            fontSize: 12,
+            letterSpacing: 1.5,
+            color: colors.textMuted,
+          }}
+        >
+          {ticket.code}
+        </Text>
+        {ticket.facial ? (
+          <View
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              gap: 4,
+              marginTop: 5,
+            }}
+          >
+            <ScanFace size={13} color={colors.primaryText} strokeWidth={2} />
             <Text
+              token="caption"
+              color="primary"
               style={{
-                fontFamily: "PlusJakartaSans-Medium",
-                fontSize: 12,
-                letterSpacing: 1.5,
-                color: colors.textMuted,
+                textTransform: "none",
+                letterSpacing: 0,
+                fontSize: 11,
               }}
             >
-              {ticket.code}
+              Facial ID ativo
             </Text>
-            {ticket.facial ? (
-              <View
-                style={{
-                  flexDirection: "row",
-                  alignItems: "center",
-                  gap: 4,
-                  marginTop: 5,
-                }}
-              >
-                <ScanFace size={13} color={colors.primaryText} strokeWidth={2} />
-                <Text
-                  token="caption"
-                  color="primary"
-                  style={{
-                    textTransform: "none",
-                    letterSpacing: 0,
-                    fontSize: 11,
-                  }}
-                >
-                  Facial ID ativo
-                </Text>
-              </View>
-            ) : null}
           </View>
+        ) : null}
+        <View style={{ flexDirection: "row", justifyContent: "flex-end", gap: 8, marginTop: 12 }}>
           {active && onAddToWallet ? (
             <Button
               label={isAddingToWallet ? "…" : Platform.OS === "ios" ? "Apple Wallet" : "Google Wallet"}

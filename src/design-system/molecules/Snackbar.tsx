@@ -70,7 +70,9 @@ export function SnackbarProvider({ children }: { children: React.ReactNode }) {
           pointerEvents="box-none"
         >
           <View
-            style={[styles.bar, elevation[2], { backgroundColor: colors.text, borderRadius: radius.md }]}
+            // Barra escura fixa nos dois temas: o texto dentro é branco fixo — colors.text como
+            // fundo virava branco-no-branco no tema escuro.
+            style={[styles.bar, elevation[2], { backgroundColor: "#141821", borderRadius: radius.md }]}
             accessibilityLiveRegion={snack.variant === 'error' ? 'assertive' : 'polite'}
             accessible
             accessibilityLabel={snack.message}
