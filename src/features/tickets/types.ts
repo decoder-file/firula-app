@@ -1,6 +1,6 @@
 import type { ImageSourcePropType } from "react-native";
 
-export type TicketStatus = "active" | "used" | "expired";
+export type TicketStatus = "active" | "used" | "expired" | "processing";
 
 export interface AppTicket {
   id: string;
@@ -10,6 +10,8 @@ export interface AppTicket {
   city: string;
   code: string;
   status: TicketStatus;
+  /** Aviso mostrado enquanto o pagamento é confirmado (status "processing"). */
+  processingMessage?: string;
   /** Nome de quem é dono do ingresso (o participante). */
   holderName?: string;
   facial?: boolean;

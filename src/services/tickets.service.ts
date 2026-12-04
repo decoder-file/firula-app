@@ -2,7 +2,18 @@ import { apiClient } from "@/api/client";
 import type { ApiResponse } from "@/api/types";
 import type { UserTicket } from "@/data/mockData";
 
-export type CustomerTicketStatus = "VALID" | "USED" | "CANCELLED" | "EXPIRED" | string;
+/**
+ * "PROCESSING" é derivado pelo back-end: o PIX foi gerado e o pagamento ainda não foi confirmado.
+ * O ingresso aparece na lista, sem QR Code, até a confirmação chegar.
+ */
+export type CustomerTicketStatus = "VALID" | "USED" | "CANCELLED" | "EXPIRED" | "PROCESSING" | string;
+
+export interface CustomerTicketProcessing {
+  title: string;
+  message: string;
+  /** Prazo do PIX; null quando o gateway não informou. */
+  expiresAt: string | null;
+}
 
 export interface CustomerTicketEventOrganization {
   id: string;
@@ -48,6 +59,8 @@ export interface CustomerTicket {
   transferBlockedReason: string | null;
   id: string;
   status: CustomerTicketStatus;
+  /** Presente só quando status === "PROCESSING". */
+  processing?: CustomerTicketProcessing | null;
   event: CustomerTicketEvent;
   attendee: CustomerTicketAttendee;
   ticketLot: CustomerTicketLot;

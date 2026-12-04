@@ -24,6 +24,7 @@ import { useScreenLog } from "@/hooks/useScreenLog";
 import { useTicket } from "@/hooks/useTickets";
 import { colors } from "@/theme/colors";
 import { formatCurrencyFromCents, formatPassportDates } from "@/utils/format";
+import { getProcessingMessage, isTicketProcessing } from "@/utils/ticketProcessing";
 
 const formatDateTime = (value: string) =>
   new Date(value).toLocaleString("pt-BR", {
@@ -35,6 +36,10 @@ const formatDateTime = (value: string) =>
   });
 
 const getStatusLabel = (status: string) => {
+  if (status === "PROCESSING") {
+    return "Pagamento em processamento";
+  }
+
   if (status === "VALID") {
     return "Válido";
   }
@@ -84,6 +89,7 @@ export default function TicketDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { data: ticket, isPending, isError, refetch } = useTicket(id ?? "");
   const qrCodeRef = useRef<QRCode | null>(null);
+  const processing = ticket ? isTicketProcessing(ticket) : false;
   const passportDates =
     ticket?.ticketLot.type === "PASSPORT" ? formatPassportDates(ticket.ticketLot.passportValidDates) : [];
 
@@ -234,6 +240,20 @@ export default function TicketDetailScreen() {
               </View>
             </View>
 
+            {processing ? (
+              <View
+                accessibilityRole="alert"
+                testID="ticket-processing-notice"
+                className="mx-4 mb-4 flex-row gap-3 rounded-3xl bg-amber-100 p-4"
+              >
+                <Clock3 color="#92400E" size={20} strokeWidth={1.75} />
+                <View className="flex-1">
+                  <Text className="font-bold text-sm text-amber-900">Pagamento em processamento</Text>
+                  <Text className="mt-1 text-sm leading-5 text-amber-900">{getProcessingMessage(ticket)}</Text>
+                </View>
+              </View>
+            ) : null}
+
             <View className="mx-4 rounded-3xl bg-card p-5">
               <Text className="font-bold text-sm text-foreground">Detalhes do ingresso</Text>
               <View className="mt-4 gap-4">
@@ -244,12 +264,12 @@ export default function TicketDetailScreen() {
                 />
                 <DetailRow
                   icon={<CreditCard color={colors.mutedForeground} size={16} strokeWidth={1.5} />}
-                  label="Valor pago"
+                  label={processing ? "Valor do ingresso" : "Valor pago"}
                   value={formatCurrencyFromCents(ticket.ticketLot.price)}
                 />
                 <DetailRow
                   icon={<Clock3 color={colors.mutedForeground} size={16} strokeWidth={1.5} />}
-                  label="Emitido em"
+                  label={processing ? "Pedido feito em" : "Emitido em"}
                   value={formatDateTime(ticket.createdAt)}
                 />
                 {ticket.usedAt ? (
@@ -305,15 +325,19 @@ export default function TicketDetailScreen() {
                 <Text className="font-medium text-sm text-primary">Como chegar</Text>
               </AnimatedPressable>
 
-              <AnimatedPressable
-                className="mt-3 flex-row items-center justify-center gap-2 rounded-2xl border border-border py-3"
-                onPress={handleShareTicket}
-              >
-                <Share2 color="#141821" size={16} strokeWidth={1.5} />
-                <Text className="font-medium text-sm text-foreground">Compartilhar ingresso</Text>
-              </AnimatedPressable>
+              {processing ? null : (
+                <AnimatedPressable
+                  className="mt-3 flex-row items-center justify-center gap-2 rounded-2xl border border-border py-3"
+                  onPress={handleShareTicket}
+                >
+                  <Share2 color="#141821" size={16} strokeWidth={1.5} />
+                  <Text className="font-medium text-sm text-foreground">Compartilhar ingresso</Text>
+                </AnimatedPressable>
+              )}
             </View>
 
+            {/* O QR Code só aparece depois que o pagamento é confirmado. */}
+            {processing ? null : (
             <View className="mx-4 mt-4 items-center rounded-3xl bg-card p-5">
               <View className="mb-3 flex-row items-center gap-2">
                 <QrCode color="#141821" size={16} strokeWidth={1.5} />
@@ -327,6 +351,7 @@ export default function TicketDetailScreen() {
                 size={180}
               />
             </View>
+            )}
           </ScrollView>
         ) : null}
       </Screen>

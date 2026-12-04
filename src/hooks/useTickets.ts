@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { WalletPass } from "../../modules/wallet-pass";
 import { ticketsService } from "@/services/tickets.service";
+import { PROCESSING_REFETCH_MS, isTicketProcessing } from "@/utils/ticketProcessing";
 import type { PurchaseTicketPayload } from "@/services/tickets.service";
 import { useIsCustomerScoped } from "./useAuth";
 import { queryKeys } from "./queryKeys";
@@ -16,6 +17,8 @@ export const useMyTickets = () => {
     queryKey: queryKeys.tickets.mine(),
     queryFn: ticketsService.getMyTickets,
     enabled: isCustomerScoped,
+    // Enquanto houver ingresso aguardando a confirmação do PIX, confere de novo sozinho.
+    refetchInterval: (query) => (query.state.data?.some(isTicketProcessing) ? PROCESSING_REFETCH_MS : false),
   });
 };
 
@@ -34,6 +37,7 @@ export const useTicket = (id: string) => {
       return ticket;
     },
     enabled: isCustomerScoped && Boolean(id),
+    refetchInterval: (query) => (query.state.data && isTicketProcessing(query.state.data) ? PROCESSING_REFETCH_MS : false),
   });
 };
 

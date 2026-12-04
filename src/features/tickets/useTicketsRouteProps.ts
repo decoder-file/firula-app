@@ -10,8 +10,10 @@ import type { CustomerTicket } from "@/services/tickets.service";
 import type { AppTicket, TicketStatus, TicketsScreenProps } from "@/features/tickets/types";
 import { isTicketExpired } from "@/utils/ticketExpiry";
 import { getTicketHolderName } from "@/utils/ticketHolder";
+import { getProcessingMessage, isTicketProcessing } from "@/utils/ticketProcessing";
 
 const toAppTicketStatus = (ticket: CustomerTicket): TicketStatus => {
+  if (isTicketProcessing(ticket)) return "processing";
   if (ticket.status !== "VALID") return "used";
   return isTicketExpired(ticket) ? "expired" : "active";
 };
@@ -31,6 +33,7 @@ export const mapCustomerTicket = (ticket: CustomerTicket): AppTicket => ({
   city: `${ticket.event.location.city}/${ticket.event.location.state}`,
   code: `FIRULA-${ticket.id.slice(0, 8).toUpperCase()}`,
   status: toAppTicketStatus(ticket),
+  processingMessage: isTicketProcessing(ticket) ? getProcessingMessage(ticket) : undefined,
   holderName: getTicketHolderName(ticket.attendee),
   facial: false,
   image: ticket.event.coverUrl ? { uri: ticket.event.coverUrl } : undefined,

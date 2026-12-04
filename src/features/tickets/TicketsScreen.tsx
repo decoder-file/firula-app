@@ -36,7 +36,8 @@ export function TicketsScreen({
     // "Histórico" junta ingressos usados (check-in feito) e ingressos de eventos que já
     // passaram sem uso — nos dois casos não fazem mais sentido na aba de ativos.
     if (tab === "used") return tickets.filter((t) => t.status === "used" || t.status === "expired");
-    return tickets.filter((t) => t.status === tab);
+    // Em processamento fica em "Ativos": é o ingresso que acabou de ser comprado.
+    return tickets.filter((t) => t.status === tab || (tab === "active" && t.status === "processing"));
   }, [tickets, tab]);
 
   const emptyCopy: Record<TabKey, { title: string; body: string }> = {

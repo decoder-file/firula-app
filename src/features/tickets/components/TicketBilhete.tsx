@@ -1,6 +1,6 @@
 import React from "react";
 import { Platform, Pressable, StyleSheet, View } from "react-native";
-import { CalendarDays, MapPin, QrCode, ScanFace, User, Wallet } from "lucide-react-native";
+import { CalendarDays, Clock3, MapPin, QrCode, ScanFace, User, Wallet } from "lucide-react-native";
 
 import { Button, Text, useTheme } from "@/design-system";
 import { STATUS_LABEL } from "@/features/tickets/constants";
@@ -21,13 +21,14 @@ export function TicketBilhete({
   const { colors } = useTheme();
   const active = ticket.status === "active";
   const expired = ticket.status === "expired";
+  const processing = ticket.status === "processing";
   // O talão do ingresso é escuro de propósito nos DOIS temas: todos os textos dentro dele são
   // brancos fixos. Usar colors.text aqui quebrava no tema escuro (text = quase branco → fundo
   // branco com texto branco, como no Android em dark mode).
-  const headerBg = active ? "#141821" : "#5C6470";
-  const accent = active ? colors.primary : expired ? colors.warning : colors.border;
-  const badgeBg = active ? "rgba(62,217,127,0.16)" : expired ? "rgba(251,191,96,0.2)" : "rgba(255,255,255,0.18)";
-  const badgeText = active ? "#3ED97F" : expired ? "#FBBF60" : "#fff";
+  const headerBg = active || processing ? "#141821" : "#5C6470";
+  const accent = active ? colors.primary : expired || processing ? colors.warning : colors.border;
+  const badgeBg = active ? "rgba(62,217,127,0.16)" : expired || processing ? "rgba(251,191,96,0.2)" : "rgba(255,255,255,0.18)";
+  const badgeText = active ? "#3ED97F" : expired || processing ? "#FBBF60" : "#fff";
   const passportDates = formatPassportDates(ticket.passportValidDates);
 
   return (
@@ -146,6 +147,31 @@ export function TicketBilhete({
           padding: 14,
         }}
       >
+        {processing ? (
+          <View
+            accessibilityRole="alert"
+            testID="ticket-processing-notice"
+            style={{
+              flexDirection: "row",
+              gap: 10,
+              backgroundColor: "rgba(251,191,96,0.16)",
+              borderRadius: 12,
+              padding: 12,
+              marginBottom: 12,
+            }}
+          >
+            <Clock3 size={18} color={colors.warning} strokeWidth={2} />
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text token="caption" style={{ textTransform: "none", letterSpacing: 0, fontWeight: "800", fontSize: 13 }}>
+                Pagamento em processamento
+              </Text>
+              <Text token="bodySm" color="muted" style={{ marginTop: 3, lineHeight: 19 }}>
+                {ticket.processingMessage}
+              </Text>
+            </View>
+          </View>
+        ) : null}
+
         {ticket.holderName ? (
           <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 12 }}>
             <User size={15} color={colors.textMuted} strokeWidth={2} />
@@ -217,6 +243,8 @@ export function TicketBilhete({
             </Text>
           </View>
         ) : null}
+        {/* Sem QR Code nem carteira enquanto o pagamento não é confirmado: ainda não vale para entrar. */}
+        {processing ? null : (
         <View style={{ flexDirection: "row", justifyContent: "flex-end", gap: 8, marginTop: 12 }}>
           {active && onAddToWallet ? (
             <Button
@@ -236,6 +264,7 @@ export function TicketBilhete({
             onPress={onOpenQr}
           />
         </View>
+        )}
       </View>
     </View>
   );

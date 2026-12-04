@@ -12,4 +12,5 @@ export const STATUS_LABEL: Record<TicketStatus, string> = {
   active: "Válido",
   used: "Usado",
   expired: "Expirado",
+  processing: "Processando",
 };
